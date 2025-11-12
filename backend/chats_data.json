@@ -1,0 +1,14 @@
+{
+  "John Smith": [
+    {
+      "role": "user",
+      "message": "What are my current medications?",
+      "timestamp": "2025-11-12T17:23:51.968834"
+    },
+    {
+      "role": "system",
+      "message": "Your current medications are: Lisinopril 10mg daily, Furosemide 20mg twice daily. Please take them as prescribed.",
+      "timestamp": "2025-11-12T17:23:51.985395"
+    }
+  ]
+}
