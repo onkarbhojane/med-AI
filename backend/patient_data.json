@@ -1,17 +1,356 @@
-{
-  "patient_name": "John Smith",
-  "discharge_date": "2024-01-15",
-  "primary_diagnosis": "Chronic Kidney Disease Stage 3",
-  "medications": [
-    "Lisinopril 10mg daily",
-    "Furosemide 20mg twice daily"
-  ],
-  "dietary_restrictions": "Low sodium (2g/day), fluid restriction (1.5L/day)",
-  "follow_up": "Nephrology clinic in 2 weeks",
-  "warning_signs": "Swelling, shortness of breath, decreased urine output",
-  "discharge_instructions": "Monitor blood pressure daily, weigh yourself daily",
-  "chats": {
-    "user": [],
-    "system": []
+[
+  {
+    "patient_id": 1,
+    "patient_name": "John Smith",
+    "discharge_date": "2024-01-15",
+    "primary_diagnosis": "Chronic Kidney Disease Stage 3",
+    "medications": [
+      "Lisinopril 10mg daily",
+      "Furosemide 20mg twice daily"
+    ],
+    "dietary_restrictions": "Low sodium (2g/day), fluid restriction (1.5L/day)",
+    "follow_up": "Nephrology clinic in 2 weeks",
+    "warning_signs": "Swelling, shortness of breath, decreased urine output",
+    "discharge_instructions": "Monitor blood pressure daily, weigh yourself daily"
+  },
+  {
+    "patient_id": 2,
+    "patient_name": "Maria Garcia",
+    "discharge_date": "2024-01-18",
+    "primary_diagnosis": "Type 2 Diabetes with Hyperglycemia",
+    "medications": [
+      "Metformin 500mg twice daily",
+      "Glipizide 5mg daily",
+      "Lisinopril 5mg daily"
+    ],
+    "dietary_restrictions": "Diabetic diet, limit carbohydrates to 45g per meal",
+    "follow_up": "Endocrinology in 1 week",
+    "warning_signs": "Blood sugar >300, confusion, excessive thirst",
+    "discharge_instructions": "Check blood sugar 4 times daily, foot care daily"
+  },
+  {
+    "patient_id": 3,
+    "patient_name": "Robert Johnson",
+    "discharge_date": "2024-01-20",
+    "primary_diagnosis": "Congestive Heart Failure",
+    "medications": [
+      "Furosemide 40mg daily",
+      "Carvedilol 6.25mg twice daily",
+      "Lisinopril 10mg daily"
+    ],
+    "dietary_restrictions": "Low sodium (2g/day), fluid restriction (1.5L/day)",
+    "follow_up": "Cardiology in 1 week",
+    "warning_signs": "Weight gain >3 lbs in 1 day, shortness of breath, swelling",
+    "discharge_instructions": "Daily weight monitoring, strict fluid intake measurement"
+  },
+  {
+    "patient_id": 4,
+    "patient_name": "Sarah Williams",
+    "discharge_date": "2024-01-22",
+    "primary_diagnosis": "COPD Exacerbation",
+    "medications": [
+      "Albuterol inhaler every 4-6 hours",
+      "Ipratropium inhaler four times daily",
+      "Prednisone 20mg daily for 5 days"
+    ],
+    "dietary_restrictions": "No specific restrictions",
+    "follow_up": "Pulmonary clinic in 2 weeks",
+    "warning_signs": "Increased shortness of breath, fever, colored sputum",
+    "discharge_instructions": "Use inhalers as prescribed, oxygen at 2L via nasal cannula"
+  },
+  {
+    "patient_id": 5,
+    "patient_name": "James Brown",
+    "discharge_date": "2024-01-25",
+    "primary_diagnosis": "Hypertensive Urgency",
+    "medications": [
+      "Amlodipine 10mg daily",
+      "Lisinopril 20mg daily",
+      "Hydrochlorothiazide 25mg daily"
+    ],
+    "dietary_restrictions": "Low sodium (1.5g/day), DASH diet",
+    "follow_up": "Primary care in 1 week",
+    "warning_signs": "Blood pressure >180/110, severe headache, chest pain",
+    "discharge_instructions": "Monitor BP twice daily, take medications exactly as prescribed"
+  },
+  {
+    "patient_id": 6,
+    "patient_name": "Lisa Anderson",
+    "discharge_date": "2024-01-28",
+    "primary_diagnosis": "Community-Acquired Pneumonia",
+    "medications": [
+      "Amoxicillin 875mg twice daily for 7 days",
+      "Azithromycin 500mg daily for 3 days",
+      "Guaifenesin 600mg twice daily"
+    ],
+    "dietary_restrictions": "No specific restrictions",
+    "follow_up": "Primary care in 1 week",
+    "warning_signs": "Fever >101°F, difficulty breathing, chest pain",
+    "discharge_instructions": "Complete all antibiotics, rest, increase fluid intake"
+  },
+  {
+    "patient_id": 7,
+    "patient_name": "Michael Davis",
+    "discharge_date": "2024-01-30",
+    "primary_diagnosis": "Atrial Fibrillation",
+    "medications": [
+      "Metoprolol 25mg twice daily",
+      "Apixaban 5mg twice daily",
+      "Digoxin 0.125mg daily"
+    ],
+    "dietary_restrictions": "Limit caffeine, avoid alcohol",
+    "follow_up": "Cardiology in 2 weeks",
+    "warning_signs": "Palpitations, dizziness, chest pain, shortness of breath",
+    "discharge_instructions": "Monitor for bleeding, take pulse daily"
+  },
+  {
+    "patient_id": 8,
+    "patient_name": "Jennifer Wilson",
+    "discharge_date": "2024-02-02",
+    "primary_diagnosis": "Deep Vein Thrombosis",
+    "medications": [
+      "Rivaroxaban 15mg twice daily for 21 days, then 20mg daily"
+    ],
+    "dietary_restrictions": "No specific restrictions",
+    "follow_up": "Hematology in 1 month",
+    "warning_signs": "Chest pain, shortness of breath, coughing blood",
+    "discharge_instructions": "Watch for bleeding, wear compression stockings daily"
+  },
+  {
+    "patient_id": 9,
+    "patient_name": "David Martinez",
+    "discharge_date": "2024-02-05",
+    "primary_diagnosis": "Acute Kidney Injury",
+    "medications": [
+      "No new medications, hold home Metformin temporarily"
+    ],
+    "dietary_restrictions": "Low potassium diet, fluid restriction (1L/day)",
+    "follow_up": "Nephrology in 1 week",
+    "warning_signs": "Decreased urine output, swelling, nausea",
+    "discharge_instructions": "Daily weights, monitor urine output, repeat labs in 3 days"
+  },
+  {
+    "patient_id": 10,
+    "patient_name": "Amanda Taylor",
+    "discharge_date": "2024-02-08",
+    "primary_diagnosis": "Asthma Exacerbation",
+    "medications": [
+      "Fluticasone inhaler twice daily",
+      "Albuterol inhaler every 4-6 hours as needed",
+      "Montelukast 10mg nightly"
+    ],
+    "dietary_restrictions": "No specific restrictions",
+    "follow_up": "Pulmonary clinic in 2 weeks",
+    "warning_signs": "Increased wheezing, difficulty speaking full sentences",
+    "discharge_instructions": "Use spacer with inhalers, avoid triggers"
+  },
+  {
+    "patient_id": 11,
+    "patient_name": "Christopher Lee",
+    "discharge_date": "2024-02-11",
+    "primary_diagnosis": "Cellulitis of Lower Leg",
+    "medications": [
+      "Cephalexin 500mg four times daily for 10 days"
+    ],
+    "dietary_restrictions": "No specific restrictions",
+    "follow_up": "Primary care in 1 week",
+    "warning_signs": "Spreading redness, fever, increased pain",
+    "discharge_instructions": "Elevate leg, complete all antibiotics, keep area clean"
+  },
+  {
+    "patient_id": 12,
+    "patient_name": "Michelle White",
+    "discharge_date": "2024-02-14",
+    "primary_diagnosis": "Urinary Tract Infection",
+    "medications": [
+      "Ciprofloxacin 500mg twice daily for 7 days",
+      "Phenazopyridine 200mg three times daily for 2 days"
+    ],
+    "dietary_restrictions": "Increase fluid intake, avoid caffeine",
+    "follow_up": "Primary care if not improved in 3 days",
+    "warning_signs": "Fever, back pain, nausea/vomiting",
+    "discharge_instructions": "Complete all antibiotics, drink plenty of water"
+  },
+  {
+    "patient_id": 13,
+    "patient_name": "Daniel Thompson",
+    "discharge_date": "2024-02-17",
+    "primary_diagnosis": "Gastroenteritis with Dehydration",
+    "medications": [
+      "Ondansetron 4mg every 8 hours as needed"
+    ],
+    "dietary_restrictions": "BRAT diet, clear liquids advancing as tolerated",
+    "follow_up": "Primary care if symptoms persist",
+    "warning_signs": "Unable to keep liquids down, dizziness, no urine for 8 hours",
+    "discharge_instructions": "Small frequent sips of fluid, advance diet slowly"
+  },
+  {
+    "patient_id": 14,
+    "patient_name": "Jessica Harris",
+    "discharge_date": "2024-02-20",
+    "primary_diagnosis": "Migraine Headache",
+    "medications": [
+      "Sumatriptan 50mg as needed for migraine",
+      "Propranolol 20mg twice daily"
+    ],
+    "dietary_restrictions": "Avoid trigger foods (chocolate, aged cheese)",
+    "follow_up": "Neurology in 1 month",
+    "warning_signs": "Worst headache of life, visual changes, weakness",
+    "discharge_instructions": "Keep headache diary, take abortive medication at onset"
+  },
+  {
+    "patient_id": 15,
+    "patient_name": "Kevin Martin",
+    "discharge_date": "2024-02-23",
+    "primary_diagnosis": "Low Back Pain",
+    "medications": [
+      "Ibuprofen 600mg every 6 hours as needed",
+      "Cyclobenzaprine 10mg at bedtime as needed"
+    ],
+    "dietary_restrictions": "No specific restrictions",
+    "follow_up": "Orthopedics in 2 weeks",
+    "warning_signs": "Leg weakness, numbness in groin, loss of bowel/bladder control",
+    "discharge_instructions": "Ice pack 20 minutes several times daily, avoid heavy lifting"
+  },
+  {
+    "patient_id": 16,
+    "patient_name": "Nicole Clark",
+    "discharge_date": "2024-02-26",
+    "primary_diagnosis": "Anemia of Chronic Disease",
+    "medications": [
+      "Ferrous sulfate 325mg three times daily",
+      "Vitamin C 500mg daily with iron"
+    ],
+    "dietary_restrictions": "Iron-rich diet",
+    "follow_up": "Hematology in 1 month",
+    "warning_signs": "Severe fatigue, shortness of breath, chest pain",
+    "discharge_instructions": "Take iron with orange juice, follow up for repeat CBC"
+  },
+  {
+    "patient_id": 17,
+    "patient_name": "Matthew Rodriguez",
+    "discharge_date": "2024-02-29",
+    "primary_diagnosis": "Diverticulitis",
+    "medications": [
+      "Ciprofloxacin 500mg twice daily for 10 days",
+      "Metronidazole 500mg three times daily for 10 days"
+    ],
+    "dietary_restrictions": "Clear liquids advancing to low fiber diet",
+    "follow_up": "Gastroenterology in 1 month",
+    "warning_signs": "Fever, worsening abdominal pain, inability to pass gas",
+    "discharge_instructions": "Advance diet slowly, high fiber diet after recovery"
+  },
+  {
+    "patient_id": 18,
+    "patient_name": "Stephanie Lewis",
+    "discharge_date": "2024-03-03",
+    "primary_diagnosis": "Hypothyroidism",
+    "medications": [
+      "Levothyroxine 75mcg daily on empty stomach"
+    ],
+    "dietary_restrictions": "Take medication on empty stomach, avoid calcium within 4 hours",
+    "follow_up": "Endocrinology in 6 weeks",
+    "warning_signs": "Severe fatigue, weight gain, depression",
+    "discharge_instructions": "Take medication consistently, follow up for TSH check"
+  },
+  {
+    "patient_id": 19,
+    "patient_name": "Joshua Walker",
+    "discharge_date": "2024-03-06",
+    "primary_diagnosis": "GERD with Esophagitis",
+    "medications": [
+      "Omeprazole 40mg daily before breakfast",
+      "Sucralfate 1g four times daily"
+    ],
+    "dietary_restrictions": "Avoid spicy foods, caffeine, alcohol, chocolate",
+    "follow_up": "Gastroenterology in 1 month",
+    "warning_signs": "Severe chest pain, difficulty swallowing, vomiting blood",
+    "discharge_instructions": "Elevate head of bed, avoid eating 3 hours before bedtime"
+  },
+  {
+    "patient_id": 20,
+    "patient_name": "Elizabeth Hall",
+    "discharge_date": "2024-03-09",
+    "primary_diagnosis": "Osteoarthritis of Knee",
+    "medications": [
+      "Acetaminophen 1000mg every 8 hours as needed",
+      "Meloxicam 7.5mg daily"
+    ],
+    "dietary_restrictions": "No specific restrictions",
+    "follow_up": "Orthopedics in 1 month",
+    "warning_signs": "Severe swelling, redness, inability to bear weight",
+    "discharge_instructions": "Ice after activity, physical therapy exercises daily"
+  },
+  {
+    "patient_id": 21,
+    "patient_name": "Andrew Allen",
+    "discharge_date": "2024-03-12",
+    "primary_diagnosis": "Benign Prostatic Hyperplasia",
+    "medications": [
+      "Tamsulosin 0.4mg daily at bedtime",
+      "Finasteride 5mg daily"
+    ],
+    "dietary_restrictions": "Limit caffeine and alcohol in evening",
+    "follow_up": "Urology in 1 month",
+    "warning_signs": "Unable to urinate, fever with urination",
+    "discharge_instructions": "Take tamsulosin at same time each night"
+  },
+  {
+    "patient_id": 22,
+    "patient_name": "Megan Young",
+    "discharge_date": "2024-03-15",
+    "primary_diagnosis": "Depression with Anxiety",
+    "medications": [
+      "Sertraline 50mg daily",
+      "Lorazepam 0.5mg twice daily as needed for anxiety"
+    ],
+    "dietary_restrictions": "Avoid alcohol",
+    "follow_up": "Psychiatry in 2 weeks",
+    "warning_signs": "Suicidal thoughts, worsening depression, panic attacks",
+    "discharge_instructions": "Attend therapy sessions, take medication consistently"
+  },
+  {
+    "patient_id": 23,
+    "patient_name": "Ryan King",
+    "discharge_date": "2024-03-18",
+    "primary_diagnosis": "Hypertension with Proteinuria",
+    "medications": [
+      "Losartan 50mg daily",
+      "Chlorthalidone 25mg daily"
+    ],
+    "dietary_restrictions": "Low sodium (2g/day), DASH diet",
+    "follow_up": "Nephrology in 1 month",
+    "warning_signs": "Blood pressure >160/100, swelling, foamy urine",
+    "discharge_instructions": "Monitor BP twice daily, collect 24-hour urine as instructed"
+  },
+  {
+    "patient_id": 24,
+    "patient_name": "Olivia Scott",
+    "discharge_date": "2024-03-21",
+    "primary_diagnosis": "Rheumatoid Arthritis",
+    "medications": [
+      "Methotrexate 15mg weekly",
+      "Folic acid 1mg daily",
+      "Prednisone 10mg daily tapering over 2 weeks"
+    ],
+    "dietary_restrictions": "No specific restrictions",
+    "follow_up": "Rheumatology in 1 month",
+    "warning_signs": "Fever, infection symptoms, severe joint swelling",
+    "discharge_instructions": "Take methotrexate on same day each week, follow taper schedule"
+  },
+  {
+    "patient_id": 25,
+    "patient_name": "William Green",
+    "discharge_date": "2024-03-24",
+    "primary_diagnosis": "Chronic Obstructive Pulmonary Disease",
+    "medications": [
+      "Tiotropium inhaler once daily",
+      "Albuterol inhaler every 4-6 hours as needed",
+      "Fluticasone/salmeterol inhaler twice daily"
+    ],
+    "dietary_restrictions": "Small frequent meals",
+    "follow_up": "Pulmonary clinic in 1 month",
+    "warning_signs": "Increased shortness of breath, fever, change in sputum",
+    "discharge_instructions": "Pursed lip breathing, energy conservation techniques"
   }
-}
+]

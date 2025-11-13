@@ -1,6 +1,6 @@
 // src/contexts/AuthContext.jsx
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { authService } from '../services/auth';
+import { authService } from '../services/authService';
 
 const AuthContext = createContext();
 
@@ -12,35 +12,39 @@ export const useAuth = () => {
   return context;
 };
 
-export const AuthProvider = ({ children }) => {
+/*************  ✨ Windsurf Command ⭐  *************/
+/**
+ * Provides authentication context to the application.
+ * It wraps the given children with an AuthContext.Provider component.
+ * The value of the provider includes the current user, patient, login, logout, loading, and isAuthenticated.
+ * @property {object} value - The value of the provider.
+ * @property {User} value.user - The current user.
+ * @property {Patient} value.patient - The current patient.
+ * @property {function} value.login - A function to login a user.
+ * @property {function} value.logout - A function to logout the current user.
+ * @property {boolean} value.loading - Whether the authentication is loading.
+ * @property {boolean} value.isAuthenticated - Whether the current user is authenticated.
+ */
+/*******  eb261213-6563-44a8-bcc1-ff89e11b948e  *******/export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [patient, setPatient] = useState(null);
 
   useEffect(() => {
-    checkAuth();
+    // Check for existing token on app load
+    const token = authService.getToken();
+    const userData = authService.getUser();
+    
+    if (token && userData) {
+      setUser(userData);
+    }
+    setLoading(false);
   }, []);
 
-  const checkAuth = async () => {
+  const login = async (username) => {
     try {
-      const response = await authService.verify();
-      setUser(response.data.user);
-      setPatient(response.data.patient);
-    } catch (error) {
-      // Not authenticated
-      setUser(null);
-      setPatient(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const login = async (patientName) => {
-    try {
-      const response = await authService.login(patientName);
-      setUser(response.data.user);
-      setPatient(response.data.patient);
-      return { success: true, data: response.data.patient };
+      const { token, userData } = await authService.login(username);
+      setUser(userData);
+      return { success: true };
     } catch (error) {
       return { 
         success: false, 
@@ -49,20 +53,13 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = async () => {
-    try {
-      await authService.logout();
-    } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      setUser(null);
-      setPatient(null);
-    }
+  const logout = () => {
+    authService.logout();
+    setUser(null);
   };
 
   const value = {
     user,
-    patient,
     login,
     logout,
     loading,

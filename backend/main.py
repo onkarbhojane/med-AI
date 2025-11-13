@@ -2,16 +2,23 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import timedelta, datetime
-import json
-import os
+from pydantic import BaseModel
+from sentence_transformers import SentenceTransformer
+from chroma_connection import get_chroma_collection
+import google.generativeai as genai
+import json, os, re
 from typing import List, Dict, Any
+from dotenv import load_dotenv
 
 from models import PatientData, ChatMessage, Token, User
 from auth import create_access_token, verify_token, ACCESS_TOKEN_EXPIRE_MINUTES
 
-app = FastAPI(title="Patient Chat API", version="1.0.0")
+# -------------------- App Setup --------------------
+load_dotenv()
+genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
-# Add CORS middleware
+app = FastAPI(title="Patient Chat API with Gemini Agents", version="2.1.0")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -21,44 +28,34 @@ app.add_middleware(
 )
 
 security = HTTPBearer()
+model = SentenceTransformer("all-MiniLM-L6-v2")
 
-# Simple user store
-fake_users_db = {
-    "John Smith": {
-        "username": "John Smith",
-        "disabled": False,
-    }
-}
+# -------------------- User System --------------------
+fake_users_db = {"John Smith": {"username": "John Smith", "disabled": False}}
 
-# JSON file paths
 PATIENT_DATA_FILE = "patient_data.json"
 CHATS_DATA_FILE = "chats_data.json"
 
+
 def authenticate_user(username: str):
     user = fake_users_db.get(username)
-    if user:
-        return User(**user)
-    return None
+    return User(**user) if user else None
+
 
 def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     token_data = verify_token(credentials.credentials)
     user = authenticate_user(token_data.patient_name)
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authentication credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     return user
 
+
 def load_patient_data() -> Dict[str, Any]:
-    """Load patient data from JSON file"""
     try:
-        with open(PATIENT_DATA_FILE, 'r') as f:
+        with open(PATIENT_DATA_FILE, "r") as f:
             return json.load(f)
     except FileNotFoundError:
-        # Create sample data if file doesn't exist
-        sample_data = {
+        sample = {
             "patient_name": "John Smith",
             "discharge_date": "2024-01-15",
             "primary_diagnosis": "Chronic Kidney Disease Stage 3",
@@ -67,138 +64,220 @@ def load_patient_data() -> Dict[str, Any]:
             "follow_up": "Nephrology clinic in 2 weeks",
             "warning_signs": "Swelling, shortness of breath, decreased urine output",
             "discharge_instructions": "Monitor blood pressure daily, weigh yourself daily",
-            "chats": {
-                "user": [],
-                "system": []
-            }
         }
-        save_patient_data(sample_data)
-        return sample_data
+        with open(PATIENT_DATA_FILE, "w") as f:
+            json.dump(sample, f, indent=2)
+        return sample
 
-def save_patient_data(data: Dict[str, Any]):
-    """Save patient data to JSON file"""
-    with open(PATIENT_DATA_FILE, 'w') as f:
-        json.dump(data, f, indent=2)
 
-def load_chats_data() -> Dict[str, List[Dict[str, str]]]:
-    """Load chats data from JSON file"""
+def load_chats() -> Dict[str, List[Dict[str, str]]]:
     try:
-        with open(CHATS_DATA_FILE, 'r') as f:
+        with open(CHATS_DATA_FILE, "r") as f:
             return json.load(f)
     except FileNotFoundError:
-        # Initialize empty chats data
-        initial_data = {"John Smith": []}
-        save_chats_data(initial_data)
-        return initial_data
+        base = {"John Smith": []}
+        with open(CHATS_DATA_FILE, "w") as f:
+            json.dump(base, f, indent=2)
+        return base
 
-def save_chats_data(data: Dict[str, List[Dict[str, str]]]):
-    """Save chats data to JSON file"""
-    with open(CHATS_DATA_FILE, 'w') as f:
+
+def save_chats(data: Dict[str, List[Dict[str, str]]]):
+    with open(CHATS_DATA_FILE, "w") as f:
         json.dump(data, f, indent=2)
 
-def get_chats_for_user(patient_name: str) -> List[Dict[str, str]]:
-    """Get all chats for a specific user"""
-    chats_data = load_chats_data()
-    return chats_data.get(patient_name, [])
 
-def save_chat_for_user(patient_name: str, role: str, message: str):
-    """Save a chat message for a specific user"""
-    chats_data = load_chats_data()
-    
-    if patient_name not in chats_data:
-        chats_data[patient_name] = []
-    
-    chat_entry = {
+def save_chat(patient: str, role: str, msg: str, handled_by: str = None):
+    """Save chat message with role, message, and agent (if system)."""
+    chats = load_chats()
+    if patient not in chats:
+        chats[patient] = []
+    entry = {
         "role": role,
-        "message": message,
-        "timestamp": datetime.now().isoformat()
+        "message": msg,
+        "timestamp": datetime.now().isoformat(),
     }
-    
-    chats_data[patient_name].append(chat_entry)
-    save_chats_data(chats_data)
+    if handled_by:
+        entry["handled_by"] = handled_by
+    chats[patient].append(entry)
+    save_chats(chats)
 
+
+# -------------------- Auth Routes --------------------
 @app.post("/token", response_model=Token)
 async def login_for_access_token(user_data: User):
     user = authenticate_user(user_data.username)
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect username")
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(
-        data={"sub": user.username}, expires_delta=access_token_expires
-    )
-    return {"access_token": access_token, "token_type": "bearer"}
+    token = create_access_token(data={"sub": user.username}, expires_delta=access_token_expires)
+    return {"access_token": token, "token_type": "bearer"}
+
 
 @app.get("/patient/data", response_model=PatientData)
 async def get_patient_info(current_user: User = Depends(get_current_user)):
-    patient_data = load_patient_data()
-    if patient_data.get("patient_name") != current_user.username:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Patient data not found"
-        )
-    return patient_data
+    data = load_patient_data()
+    if data.get("patient_name") != current_user.username:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    return data
+
 
 @app.get("/chats", response_model=List[Dict[str, str]])
 async def get_chats(current_user: User = Depends(get_current_user)):
-    chats = get_chats_for_user(current_user.username)
-    return chats
+    return load_chats().get(current_user.username, [])
 
+
+# -------------------- Gemini Agent Logic --------------------
+def coordinator_agent_llm(user_message: str) -> str:
+    """Gemini decides which agent should handle the message."""
+    system_prompt = """
+    You are the coordinator AI for a hospital chatbot.
+    Your job: decide which agent should handle the user's message.
+    Return strictly JSON:
+    - {"agent": "receptionist"} for general queries (report, medication, diet, follow-up)
+    - {"agent": "clinical"} for symptoms, pain, emergencies, or medical issues.
+    """
+
+    try:
+        response = genai.GenerativeModel("gemini-2.0-flash").generate_content(
+            [system_prompt, f"User: {user_message}"]
+        )
+        raw_output = response.text.strip()
+        print("Coordinator raw response:", raw_output)
+
+        cleaned = re.sub(r"```(?:json)?|```", "", raw_output, flags=re.IGNORECASE).strip()
+        match = re.search(r"\{.*?\}", cleaned, re.DOTALL)
+        if match:
+            parsed = json.loads(match.group(0))
+        else:
+            raise ValueError("No valid JSON found")
+
+        agent = parsed.get("agent", "receptionist").lower()
+        if agent not in ["receptionist", "clinical"]:
+            agent = "receptionist"
+        print("✅ Coordinator parsed agent:", agent)
+        return agent
+
+    except Exception as e:
+        print(f"⚠️ Coordinator error: {e}")
+        return "receptionist"
+
+
+def receptionist_agent_llm(message: str, patient_data: Dict) -> str:
+    """Receptionist agent uses patient record context."""
+    context = json.dumps(patient_data, indent=2)
+    system_prompt = f"""
+    You are a polite hospital receptionist assistant.
+    Use the patient's record below to answer general queries (appointments, diet, medication, etc.).
+    Never give medical advice.
+    Patient Record:
+    {context}
+    """
+    response = genai.GenerativeModel("gemini-2.0-flash").generate_content(
+        [system_prompt, f"Patient: {message}"]
+    )
+    return response.text.strip()
+
+
+def clinical_agent_llm(message: str, col) -> str:
+    """Clinical agent uses RAG (Chroma) + Gemini to summarize treatment-related information only."""
+    try:
+        query_embedding = model.encode([message]).tolist()
+        results = col.query(query_embeddings=query_embedding, n_results=5)
+
+        chunks = results.get("documents", [[]])[0]
+        if not chunks:
+            chunks = ["No treatment-related content found in the RAG knowledge base."]
+
+        print("\n================= 🧠 Retrieved RAG Chunks =================")
+        for i, chunk in enumerate(chunks, start=1):
+            print(f"\nChunk {i}:\n{chunk[:600]}")
+        print("===========================================================\n")
+
+        context_text = "\n\n".join(chunks)
+        system_prompt = f"""
+        You are a **clinical summarization AI assistant**. 
+        Use only the provided context to answer.
+
+        Rules:
+        - Extract and summarize *treatment-related* information only.
+        - If no treatment info is present, respond with:
+          "No treatment-related details were found in the available data."
+        - Do not diagnose, speculate, or give advice.
+        - Format your response in clear bullet points or concise paragraphs.
+        - Always end with:
+          "I am an AI assistant and cannot provide medical advice. Please consult with a doctor for proper evaluation."
+
+        **RAG Context:**
+        ---
+        {context_text[:2000]}
+        ---
+        """
+
+        response = genai.GenerativeModel("gemini-2.0-flash").generate_content(
+            [system_prompt, f"Patient Query: {message}"]
+        )
+        final_text = response.text.strip()
+
+        disclaimer = "I am an AI assistant and cannot provide medical advice. Please consult with a doctor"
+        if disclaimer.lower() not in final_text.lower():
+            final_text += f"\n\n{disclaimer} for proper evaluation."
+
+        print("\n✅ Clinical Agent Final Response:\n", final_text)
+        return final_text
+
+    except Exception as e:
+        print(f"⚠️ Clinical Agent Error: {e}")
+        return (
+            "I am an AI assistant and cannot provide medical advice. "
+            "Please consult with a doctor or healthcare provider about your symptoms."
+        )
+
+
+# -------------------- Chat Endpoint --------------------
 @app.post("/chats/send")
-async def send_chat_message(chat_message: ChatMessage, current_user: User = Depends(get_current_user)):
-    # Save user message
-    save_chat_for_user(current_user.username, "user", chat_message.message)
-    
-    # Generate system response
+async def send_chat_message(
+    chat_message: ChatMessage,
+    current_user: User = Depends(get_current_user),
+    col=Depends(get_chroma_collection),
+):
+    """Handles incoming chat message using Gemini + Chroma agents."""
+    user_text = chat_message.message
+    save_chat(current_user.username, "user", user_text)
+
+    agent = coordinator_agent_llm(user_text)
     patient_data = load_patient_data()
-    system_response = generate_system_response(chat_message.message, patient_data)
-    
-    # Save system response
-    save_chat_for_user(current_user.username, "system", system_response)
-    
+    print(f"Coordinator assigned agent: {agent}")
+
+    if agent == "receptionist":
+        response = receptionist_agent_llm(user_text, patient_data)
+        print("Receptionist response generated.")
+    else:
+        response = clinical_agent_llm(user_text, col)
+        print("Clinical response generated.")
+
+    # Save system response with handled_by field
+    save_chat(current_user.username, "system", response, handled_by=agent)
+
     return {
-        "status": "success", 
-        "message": "Chat message saved",
-        "system_response": system_response
+        "status": "success",
+        "role": agent,
+        "system_response": response,
     }
 
-def generate_system_response(user_message: str, patient_data: Dict = None) -> str:
-    """Generate a system response based on user message and patient data"""
-    user_message_lower = user_message.lower()
-    
-    if any(word in user_message_lower for word in ['medication', 'medicine', 'pill']):
-        if patient_data and 'medications' in patient_data:
-            meds = ", ".join(patient_data['medications'])
-            return f"Your current medications are: {meds}. Please take them as prescribed."
-    
-    elif any(word in user_message_lower for word in ['diet', 'food', 'eat', 'nutrition']):
-        if patient_data and 'dietary_restrictions' in patient_data:
-            return f"Your dietary restrictions: {patient_data['dietary_restrictions']}"
-    
-    elif any(word in user_message_lower for word in ['appointment', 'follow up', 'clinic']):
-        if patient_data and 'follow_up' in patient_data:
-            return f"Your follow-up: {patient_data['follow_up']}"
-    
-    elif any(word in user_message_lower for word in ['symptom', 'pain', 'feel', 'unwell']):
-        if patient_data and 'warning_signs' in patient_data:
-            return f"Warning signs to watch for: {patient_data['warning_signs']}"
-    
-    elif any(word in user_message_lower for word in ['hello', 'hi', 'hey']):
-        return "Hello! I'm here to help with your healthcare questions."
-    
-    return "Thank you for your message. I've noted your concern."
 
+# -------------------- Health Check --------------------
 @app.get("/")
 async def root():
-    return {"message": "Patient Chat API Server"}
+    return {"message": "Gemini Multi-Agent Chat API running"}
+
 
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
 
+
+# -------------------- Run --------------------
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000)
